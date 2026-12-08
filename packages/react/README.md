@@ -56,7 +56,7 @@ See [deep-tree.dev](https://deep-tree.dev) for usage.
 To validate the Deep Tree file structure in your project, use [`@redwestdev/tree-lint`](https://www.npmjs.com/package/@redwestdev/tree-lint) — a CLI linter for architectural rules. It ships presets for common architectures, including Deep Tree.
 
 ```bash
-npx @redwestdev/tree-lint init --preset=deep-tree
+npx @redwestdev/tree-lint init --type deep-tree
 ```
 
 Full documentation on the [npm package page](https://www.npmjs.com/package/@redwestdev/tree-lint).
