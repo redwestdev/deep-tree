@@ -1,6 +1,6 @@
 {
   "name": "@redwestdev/react-deep-tree",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Deep Tree — React.js implementation",
   "type": "module",
   "main": "./dist/index.js",
