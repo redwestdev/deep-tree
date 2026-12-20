@@ -1,6 +1,6 @@
 {
   "name": "@redwestdev/react-deep-tree",
-  "version": "0.1.4",
+  "version": "0.2.2",
   "description": "Deep Tree — React.js implementation",
   "type": "module",
   "main": "./dist/index.js",
@@ -14,7 +14,8 @@
   "files": [
     "dist",
     "bin",
-    "scripts"
+    "scripts",
+    "ARCHITECTURE.md"
   ],
   "scripts": {
     "prebuild": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",

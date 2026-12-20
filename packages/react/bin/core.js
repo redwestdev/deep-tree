@@ -3,7 +3,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 
 export const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const src = join(packageRoot, 'README.md');
+const src = join(packageRoot, 'ARCHITECTURE.md');
 
 export function isOwnRepo() {
   const projectRoot = resolve(process.env.INIT_CWD ?? process.cwd());
