@@ -1,68 +1,38 @@
 #!/usr/bin/env node
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { existsSync } from 'fs';
 import { createInterface } from 'readline/promises';
 import { stdin as input, stdout as output } from 'process';
+import {
+  copyArchitectureFile,
+  ensureInitScript,
+  isOwnRepo,
+  resolveProject,
+} from './core.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+if (isOwnRepo()) process.exit(0);
 
-// Skip when running inside the package's own repo (development mode)
-if (!__dirname.includes('node_modules')) process.exit(0);
-
-const src = join(__dirname, '..', 'README.md');
-const projectRoot = process.env.INIT_CWD ?? process.cwd();
-const dest = join(projectRoot, 'ARCHITECTURE.md');
-const pkgPath = join(projectRoot, 'package.json');
-
-function copyArchitectureFile() {
-  copyFileSync(src, dest);
-  console.info('Deep Tree: ARCHITECTURE.md copied to project root.');
-  console.info(
-    '  → Add it to your AI assistant context (Cursor, Copilot, Claude Code, etc.)'
-  );
-}
+const { dest, pkgPath } = resolveProject();
 
 async function run() {
-  let shouldCopy = false;
-
-  // Copy or update ARCHITECTURE.md
   if (!existsSync(dest)) {
-    shouldCopy = true;
-  } else {
-    if (!process.stdin.isTTY) {
-      console.info('Deep Tree: ARCHITECTURE.md already exists, skipping.');
+    copyArchitectureFile(dest);
+  } else if (input.isTTY && output.isTTY) {
+    const rl = createInterface({ input, output });
+    console.warn('Deep Tree: ARCHITECTURE.md already exists.');
+    const answer = await rl.question('\nDo you want to overwrite it? (y/N): ');
+    rl.close();
+
+    if (answer.toLowerCase().trim().startsWith('y')) {
+      console.info('Deep Tree: Overwriting ARCHITECTURE.md...');
+      copyArchitectureFile(dest);
     } else {
-      const rl = createInterface({ input, output });
-      console.warn('Deep Tree: ARCHITECTURE.md already exists.');
-      const answer = await rl.question(
-        '\nDo you want to overwrite it? (y/N): '
-      );
-      rl.close();
-
-      if (answer.toLowerCase().trim().startsWith('y')) {
-        console.info('Deep Tree: Overwriting ARCHITECTURE.md...');
-        shouldCopy = true;
-      } else {
-        console.info('Deep Tree: Skipping architecture file refresh.');
-      }
+      console.info('Deep Tree: Skipping architecture file refresh.');
     }
+  } else {
+    console.info('Deep Tree: ARCHITECTURE.md already exists, skipping.');
   }
 
-  if (shouldCopy) copyArchitectureFile();
-
-  // Inject init script into user's package.json
-  if (existsSync(pkgPath)) {
-    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
-    if (!pkg.scripts?.['deep-tree:init']) {
-      pkg.scripts = pkg.scripts ?? {};
-      pkg.scripts['deep-tree:init'] = 'deep-tree-react';
-      writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-      console.info(
-        'Deep Tree: added "deep-tree:init" to package.json scripts.'
-      );
-    }
-  }
+  ensureInitScript(pkgPath);
 }
 
 run().catch((err) => {
